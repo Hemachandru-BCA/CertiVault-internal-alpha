@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CertiVault - Digital Certificate Management</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./style.css" />
+  <!-- jQuery -->
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+  <!-- SheetJS — used for Excel import/export ("database") -->
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+</head>
+<body>
+
+<!-- ================================================================
+     LOGIN PAGE
+     ================================================================ -->
+<div id="page-login" class="page active">
+  <div class="login-bg">
+    <div class="login-wrapper">
+
+      <div class="login-brand">
+        <div class="login-logo">
+          <svg width="44" height="44" viewBox="0 0 44 44" fill="none">
+            <rect width="44" height="44" rx="12" fill="#1a56db"/>
+            <path d="M22 9L31 14.5V24C31 28.97 26.97 33 22 34C17.03 33 13 28.97 13 24V14.5L22 9Z" fill="white" opacity="0.9"/>
+            <path d="M18.5 23L21 25.5L25.5 20" stroke="#1a56db" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <h1>CertiVault</h1>
+        <p>Digital Certificate Management System</p>
+      </div>
+
+      <div class="login-card">
+        <h2>Sign In</h2>
+        <p class="login-hint">Enter your User ID and full name to access your account</p>
+        <div id="login-error" class="alert alert-error" style="display:none"></div>
+        <div id="login-guest-info" class="alert alert-info" style="display:none">
+          New account created! Your profile has been registered.
+        </div>
+        <form id="login-form">
+          <div class="form-group">
+            <label for="login-userid">User ID / Admission Number</label>
+            <input type="text" id="login-userid" placeholder="e.g. ADM2025001 or ADMIN001" autocomplete="off" />
+          </div>
+          <div class="form-group">
+            <label for="login-name">Full Name</label>
+            <input type="text" id="login-name" placeholder="Enter your full name" autocomplete="off" />
+          </div>
+          <button type="submit" class="btn btn-primary btn-full">
+            Sign In
+            <svg viewBox="0 0 24 24" width="16" height="16" style="margin-left:6px"><path d="M5 12h14M12 5l7 7-7 7" stroke="currentColor" stroke-width="2" fill="none"/></svg>
+          </button>
+        </form>
+        <div class="login-demo">
+          <span>Quick access:</span>
+          <button class="demo-btn" data-userid="ADM2025001" data-name="Arjun Sharma">Student Demo</button>
+          <button class="demo-btn" data-userid="ADMIN001" data-name="Dr. Priya Nair">Admin Demo</button>
+        </div>
+        <p class="login-guest-note">First time? Enter any ID &amp; name — a guest account will be created automatically.</p>
+      </div>
+
+      <p class="login-footer">National Institute of Technology &bull; Powered by CertiVault</p>
+    </div>
+  </div>
+</div>
+
+
+<!-- ================================================================
+     STUDENT DASHBOARD
+     ================================================================ -->
+<div id="page-student" class="page">
+  <div class="app-layout">
+
+    <!-- Sidebar -->
+    <aside class="sidebar" id="student-sidebar">
+      <div class="sidebar-brand">
+        <svg width="28" height="28" viewBox="0 0 44 44" fill="none">
+          <rect width="44" height="44" rx="10" fill="#1a56db"/>
+          <path d="M22 9L31 14.5V24C31 28.97 26.97 33 22 34C17.03 33 13 28.97 13 24V14.5L22 9Z" fill="white" opacity="0.9"/>
+        </svg>
+        <span>CertiVault</span>
+      </div>
+      <nav class="sidebar-nav">
+        <a href="#" class="nav-item active" data-section="student-overview">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9,22 9,12 15,12 15,22"/></svg>
+          Dashboard
+        </a>
+        <a href="#" class="nav-item" data-section="student-vault">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
+          My Vault
+        </a>
+        <a href="#" class="nav-item" data-section="student-profile">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          My Profile
+        </a>
+      </nav>
+      <div class="sidebar-footer">
+        <button class="logout-btn" id="student-logout">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16,17 21,12 16,7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          Sign Out
+        </button>
+      </div>
+    </aside>
+
+    <div class="main-content">
+      <header class="topbar">
+        <button class="menu-toggle" id="student-menu-toggle">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+        <div class="topbar-title" id="student-page-title">Dashboard</div>
+        <div class="topbar-right">
+          <div class="user-avatar" id="student-avatar-top">AS</div>
+          <div class="user-badge" id="student-topbar-name">Student</div>
+        </div>
+      </header>
+
+      <!-- Overview Section -->
+      <section id="student-overview" class="content-section active">
+        <div class="section-header">
+          <div>
+            <h2>Welcome back, <span id="student-welcome-name">Student</span></h2>
+            <p>Here's a summary of your academic documents.</p>
+          </div>
+        </div>
+        <div class="profile-card-row">
+          <div class="profile-card">
+            <div class="profile-avatar" id="student-avatar-initials">AS</div>
+            <div class="profile-info">
+              <h3 id="profile-name-display">Arjun Sharma</h3>
+              <p class="profile-roll" id="profile-roll-display">ADM2025001</p>
+              <div class="profile-meta">
+                <span id="profile-course-display">B.Tech – Computer Science</span>
+                <span class="dot">·</span>
+                <span id="profile-year-display">3rd Year</span>
+              </div>
+              <p class="profile-dept" id="profile-dept-display">Department of Computer Science &amp; Engineering</p>
+              <p class="profile-college">National Institute of Technology</p>
+            </div>
+            <div class="profile-status-badge" id="student-status-badge">Active Student</div>
+          </div>
+        </div>
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-icon stat-blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14,2 14,8 20,8"/></svg></div>
+            <div><div class="stat-value" id="stat-total">0</div><div class="stat-label">Total Certificates</div></div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon stat-green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22,4 12,14.01 9,11.01"/></svg></div>
+            <div><div class="stat-value" id="stat-verified">0</div><div class="stat-label">Verified Documents</div></div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon stat-purple"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12,6 12,12 16,14"/></svg></div>
+            <div><div class="stat-value" id="stat-recent">0</div><div class="stat-label">Added This Month</div></div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon stat-orange"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg></div>
+            <div><div class="stat-value" id="stat-shared">0</div><div class="stat-label">Shared Documents</div></div>
+          </div>
+        </div>
+        <div class="section-block">
+          <div class="block-header">
+            <h3>Recent Certificates</h3>
+            <a href="#" class="view-all" data-section="student-vault">View All →</a>
+          </div>
+          <div id="recent-certs-list" class="cert-cards-grid"></div>
+        </div>
+      </section>
+
+      <!-- Vault Section -->
+      <section id="student-vault" class="content-section">
+        <div class="section-header">
+          <div><h2>My Digital Vault</h2><p>All your officially issued certificates and documents.</p></div>
+        </div>
+        <div class="vault-toolbar">
+          <input type="text" id="vault-search" class="search-input" placeholder="Search certificates..." />
+          <select id="vault-filter" class="filter-select">
+            <option value="">All Categories</option>
+            <option>Mark Sheets</option>
+            <option>Degree Certificates</option>
+            <option>Internships</option>
+            <option>Achievements</option>
+            <option>Identity Documents</option>
+            <option>Other</option>
+          </select>
+        </div>
+        <div id="vault-certs-grid" class="cert-cards-grid"></div>
+        <div id="vault-empty" class="empty-state" style="display:none">
+          <svg viewBox="0 0 24 24" width="48" height="48" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14,2 14,8 20,8"/></svg>
+          <p>No certificates found</p>
+        </div>
+      </section>
+
+      <!-- Profile Section -->
+      <section id="student-profile" class="content-section">
+        <div class="section-header">
+          <div><h2>My Profile</h2><p>Your academic information registered with the institution.</p></div>
+        </div>
+        <div class="profile-detail-card">
+          <div class="profile-detail-avatar" id="profile-detail-avatar">AS</div>
+          <div class="profile-detail-grid">
+            <div class="detail-item"><span class="detail-label">Full Name</span><span class="detail-val" id="pd-name">—</span></div>
+            <div class="detail-item"><span class="detail-label">Admission Number</span><span class="detail-val" id="pd-roll">—</span></div>
+            <div class="detail-item"><span class="detail-label">Course</span><span class="detail-val" id="pd-course">—</span></div>
+            <div class="detail-item"><span class="detail-label">Department</span><span class="detail-val" id="pd-dept">—</span></div>
+            <div class="detail-item"><span class="detail-label">Year of Study</span><span class="detail-val" id="pd-year">—</span></div>
+            <div class="detail-item"><span class="detail-label">Institution</span><span class="detail-val" id="pd-college">—</span></div>
+            <div class="detail-item"><span class="detail-label">Email</span><span class="detail-val" id="pd-email">—</span></div>
+            <div class="detail-item"><span class="detail-label">Account Status</span><span class="detail-val" id="pd-status"><span class="badge badge-green">Active</span></span></div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>
+
+
+<!-- ================================================================
+     ADMIN DASHBOARD
+     ================================================================ -->
+<div id="page-admin" class="page">
+  <div class="app-layout">
+
+    <!-- Sidebar -->
+    <aside class="sidebar sidebar-admin" id="admin-sidebar">
+      <div class="sidebar-brand">
+        <svg width="28" height="28" viewBox="0 0 44 44" fill="none">
+          <rect width="44" height="44" rx="10" fill="#1a56db"/>
+          <path d="M22 9L31 14.5V24C31 28.97 26.97 33 22 34C17.03 33 13 28.97 13 24V14.5L22 9Z" fill="white" opacity="0.9"/>
+        </svg>
+        <span>CertiVault</span>
+      </div>
+      <div class="sidebar-role-badge">Management Portal</div>
+      <nav class="sidebar-nav">
+        <a href="#" class="nav-item active" data-admin-section="admin-overview">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9,22 9,12 15,12 15,22"/></svg>
+          Dashboard
+        </a>
+        <a href="#" class="nav-item" data-admin-section="admin-upload">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17,8 12,3 7,8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          Upload Certificate
+        </a>
+        <a href="#" class="nav-item" data-admin-section="admin-manage">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
+          Manage Documents
+        </a>
+        <a href="#" class="nav-item" data-admin-section="admin-students">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          Student Records
+        </a>
+        <a href="#" class="nav-item" data-admin-section="admin-activity">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22,12 18,12 15,21 9,3 6,12 2,12"/></svg>
+          Recent Activity
+        </a>
+      </nav>
+      <div class="sidebar-footer">
+        <button class="logout-btn" id="admin-logout">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16,17 21,12 16,7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          Sign Out
+        </button>
+      </div>
+    </aside>
+
+    <div class="main-content">
+      <header class="topbar">
+        <button class="menu-toggle" id="admin-menu-toggle">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+        <div class="topbar-title" id="admin-page-title">Dashboard</div>
+        <div class="topbar-right">
+          <div class="user-avatar admin-avatar" id="admin-avatar-top">PN</div>
+          <div class="user-badge admin-badge" id="admin-topbar-name">Admin</div>
+        </div>
+      </header>
+
+      <!-- Admin Overview -->
+      <section id="admin-overview" class="content-section active">
+        <div class="section-header">
+          <div>
+            <h2>Management Dashboard</h2>
+            <p>Overview of all student certificates and system activity.</p>
+          </div>
+          <button class="btn btn-primary btn-sm" data-admin-section="admin-upload">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" style="margin-right:5px"><polyline points="17,8 12,3 7,8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            Upload Certificate
+          </button>
+        </div>
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-icon stat-blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/></svg></div>
+            <div><div class="stat-value" id="admin-stat-total">0</div><div class="stat-label">Total Documents</div></div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon stat-green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></div>
+            <div><div class="stat-value" id="admin-stat-students">0</div><div class="stat-label">Registered Students</div></div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon stat-purple"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22,4 12,14.01 9,11.01"/></svg></div>
+            <div><div class="stat-value" id="admin-stat-verified">0</div><div class="stat-label">Verified Docs</div></div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon stat-orange"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12,6 12,12 16,14"/></svg></div>
+            <div><div class="stat-value" id="admin-stat-recent">0</div><div class="stat-label">Added This Month</div></div>
+          </div>
+        </div>
+        <div class="two-col-grid">
+          <div class="section-block">
+            <div class="block-header"><h3>Recent Uploads</h3></div>
+            <div id="admin-recent-list" class="activity-list"></div>
+          </div>
+          <div class="section-block">
+            <div class="block-header"><h3>Category Breakdown</h3></div>
+            <div id="admin-category-breakdown" class="category-breakdown"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Admin Upload -->
+      <section id="admin-upload" class="content-section">
+        <div class="section-header">
+          <div><h2>Upload Certificate</h2><p>Issue a new digital certificate to a student.</p></div>
+        </div>
+        <div class="form-card">
+          <div id="upload-success" class="alert alert-success" style="display:none"></div>
+          <form id="upload-form">
+
+            <div class="form-section-title">Student Information</div>
+            <div class="form-row">
+              <div class="form-group">
+                <label>Student ID / Admission Number *</label>
+                <input type="text" id="up-student-id" placeholder="e.g. ADM2025001" required />
+              </div>
+              <div class="form-group">
+                <label>Student Name *</label>
+                <input type="text" id="up-student-name" placeholder="Full name" required />
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label>Course *</label>
+                <input type="text" id="up-course" placeholder="e.g. B.Tech – Computer Science" required />
+              </div>
+              <div class="form-group">
+                <label>Department *</label>
+                <input type="text" id="up-department" placeholder="e.g. Computer Science &amp; Engineering" required />
+              </div>
+            </div>
+
+            <div class="form-section-title">Certificate Information</div>
+            <div class="form-row">
+              <div class="form-group">
+                <label>Certificate Name *</label>
+                <input type="text" id="up-cert-name" placeholder="e.g. Semester V Mark Sheet" required />
+              </div>
+              <div class="form-group">
+                <label>Category *</label>
+                <select id="up-category" required>
+                  <option value="">Select category</option>
+                  <option>Mark Sheets</option>
+                  <option>Degree Certificates</option>
+                  <option>Internships</option>
+                  <option>Achievements</option>
+                  <option>Identity Documents</option>
+                  <option>Other</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label>Issuing Authority *</label>
+                <input type="text" id="up-issuer" placeholder="e.g. Controller of Examinations" required />
+              </div>
+              <div class="form-group">
+                <label>Issue Date *</label>
+                <input type="date" id="up-issue-date" required />
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Description</label>
+              <textarea id="up-description" rows="3" placeholder="Brief description of the certificate..."></textarea>
+            </div>
+
+            <!-- File Attachment -->
+            <div class="form-section-title">Attach Document</div>
+            <div class="form-group">
+              <label>Certificate File (Image or PDF)</label>
+              <div class="file-drop-zone" id="file-drop-zone">
+                <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="#94a3b8" stroke-width="1.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17,8 12,3 7,8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                <p>Drag &amp; drop a file, or <label for="up-file" class="file-browse-link">browse</label></p>
+                <span>Supports JPG, PNG, and PDF &middot; Max 4 MB</span>
+                <input type="file" id="up-file" accept="image/*,application/pdf" style="display:none" />
+              </div>
+              <div id="file-preview-thumb" style="display:none"></div>
+            </div>
+
+            <!-- Verification -->
+            <div class="form-section-title">Verification</div>
+            <div class="form-row">
+              <div class="form-group">
+                <label>Verification ID</label>
+                <div class="input-with-btn">
+                  <input type="text" id="up-verification-id" readonly placeholder="Click Generate" />
+                  <button type="button" class="btn btn-outline btn-sm" id="gen-verification-id">Generate</button>
+                </div>
+              </div>
+              <div class="form-group">
+                <label>Digital Signature</label>
+                <div class="toggle-row">
+                  <label class="toggle"><input type="checkbox" id="up-signed" checked /><span class="toggle-slider"></span></label>
+                  <span class="toggle-label">Mark as Digitally Signed</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="form-actions">
+              <button type="button" class="btn btn-outline" id="upload-reset">Reset Form</button>
+              <button type="submit" class="btn btn-primary">Issue Certificate</button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- Admin Manage -->
+      <section id="admin-manage" class="content-section">
+        <div class="section-header">
+          <div><h2>Manage Documents</h2><p>View, search, edit and manage all issued certificates.</p></div>
+          <div class="header-actions">
+            <button class="btn btn-outline btn-sm" id="export-certs-btn">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" style="margin-right:4px"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7,10 12,15 17,10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              Export Excel
+            </button>
+            <label class="btn btn-outline btn-sm" style="cursor:pointer;margin:0">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" style="margin-right:4px"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17,8 12,3 7,8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+              Import Excel
+              <input type="file" id="import-certs-file" accept=".xlsx,.xls" style="display:none" />
+            </label>
+          </div>
+        </div>
+        <div class="vault-toolbar">
+          <input type="text" id="manage-search" class="search-input" placeholder="Search by student ID, name, or certificate..." />
+          <select id="manage-filter-course" class="filter-select"><option value="">All Courses</option></select>
+          <select id="manage-filter-dept"   class="filter-select"><option value="">All Departments</option></select>
+          <select id="manage-filter-cat"    class="filter-select">
+            <option value="">All Categories</option>
+            <option>Mark Sheets</option><option>Degree Certificates</option>
+            <option>Internships</option><option>Achievements</option>
+            <option>Identity Documents</option><option>Other</option>
+          </select>
+        </div>
+        <div class="table-wrapper">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Certificate</th><th>Student</th><th>Category</th>
+                <th>Issue Date</th><th>File</th><th>Status</th><th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="manage-tbody"></tbody>
+          </table>
+          <div id="manage-empty" class="empty-state" style="display:none">
+            <svg viewBox="0 0 24 24" width="48" height="48" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/></svg>
+            <p>No documents found</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Admin Students -->
+      <section id="admin-students" class="content-section">
+        <div class="section-header">
+          <div><h2>Student Records</h2><p>All registered students — including auto-registered guest accounts.</p></div>
+          <div class="header-actions">
+            <button class="btn btn-outline btn-sm" id="export-users-btn">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" style="margin-right:4px"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7,10 12,15 17,10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              Export Users
+            </button>
+            <label class="btn btn-outline btn-sm" style="cursor:pointer;margin:0">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" style="margin-right:4px"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17,8 12,3 7,8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+              Import Users
+              <input type="file" id="import-users-file" accept=".xlsx,.xls" style="display:none" />
+            </label>
+          </div>
+        </div>
+        <div class="table-wrapper">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Student</th><th>Admission No.</th><th>Course</th>
+                <th>Department</th><th>Certificates</th><th>Last Upload</th><th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="students-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Admin Activity -->
+      <section id="admin-activity" class="content-section">
+        <div class="section-header">
+          <div><h2>Recent Activity</h2><p>Latest certificate uploads, edits, and system events.</p></div>
+        </div>
+        <div class="section-block">
+          <div id="activity-list-full" class="activity-list-full"></div>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>
+
+
+<!-- ================================================================
+     SHARED / PUBLIC CERTIFICATE VIEW
+     ================================================================ -->
+<div id="page-shared" class="page">
+  <div class="shared-wrapper">
+    <div class="shared-header">
+      <div class="shared-brand">
+        <svg width="30" height="30" viewBox="0 0 44 44" fill="none">
+          <rect width="44" height="44" rx="10" fill="#1a56db"/>
+          <path d="M22 9L31 14.5V24C31 28.97 26.97 33 22 34C17.03 33 13 28.97 13 24V14.5L22 9Z" fill="white" opacity="0.9"/>
+        </svg>
+        CertiVault
+      </div>
+      <span class="shared-label">Shared Document View</span>
+    </div>
+    <div id="shared-cert-view"></div>
+    <a href="javascript:void(0)" class="btn btn-outline shared-back" id="shared-back-btn">Back to Login</a>
+  </div>
+</div>
+
+
+<!-- ================================================================
+     MODALS
+     ================================================================ -->
+
+<!-- Document Viewer Modal -->
+<div id="doc-modal" class="modal-overlay" style="display:none">
+  <div class="modal-box modal-large">
+    <div class="modal-header">
+      <h3>Certificate Details</h3>
+      <button class="modal-close" id="doc-modal-close">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div class="cert-viewer">
+
+        <!-- Left panel: actual file if available, otherwise decorative template -->
+        <div class="cert-preview" id="cert-preview-panel">
+          <!-- Filled by JS depending on whether a file is attached -->
+          <div id="cert-file-preview" style="display:none"></div>
+          <div id="cert-template-preview">
+            <div class="cert-top-band"></div>
+            <div class="cert-body">
+              <div class="cert-institution">National Institute of Technology</div>
+              <div class="cert-seal-row">
+                <svg viewBox="0 0 90 90" width="90" height="90">
+                  <circle cx="45" cy="45" r="42" fill="none" stroke="#1a56db" stroke-width="2"/>
+                  <circle cx="45" cy="45" r="34" fill="none" stroke="#1a56db" stroke-width="1" stroke-dasharray="4,3"/>
+                  <text x="45" y="38" text-anchor="middle" fill="#1a56db" font-size="6.5" font-weight="700" font-family="Inter,sans-serif" letter-spacing="1">NATIONAL INSTITUTE</text>
+                  <text x="45" y="48" text-anchor="middle" fill="#1a56db" font-size="6.5" font-weight="700" font-family="Inter,sans-serif" letter-spacing="1">OF TECHNOLOGY</text>
+                  <path d="M25 55 Q45 65 65 55" fill="none" stroke="#1a56db" stroke-width="1.5"/>
+                  <text x="45" y="62" text-anchor="middle" fill="#1a56db" font-size="6" font-family="Inter,sans-serif">Est. 1958</text>
+                </svg>
+              </div>
+              <div class="cert-title-banner">Official Certificate</div>
+              <div class="cert-issued-to">This is to certify that</div>
+              <div class="cert-student-name" id="view-student-name">Student Name</div>
+              <div class="cert-name-main" id="view-cert-name">Certificate Name</div>
+              <div class="cert-bottom-row">
+                <div class="cert-field"><span class="cert-field-label">Issued by</span><span id="view-issuer" class="cert-field-val">—</span></div>
+                <div class="cert-field"><span class="cert-field-label">Date Issued</span><span id="view-issue-date" class="cert-field-val">—</span></div>
+                <div class="cert-field"><span class="cert-field-label">Adm. No.</span><span id="view-adm-no" class="cert-field-val">—</span></div>
+              </div>
+              <div class="cert-sig-row">
+                <div class="cert-sig"><div class="sig-line"></div><div class="sig-label">Registrar</div></div>
+                <div class="cert-sig"><div class="sig-line"></div><div class="sig-label">Controller of Examinations</div></div>
+              </div>
+            </div>
+            <div class="cert-bottom-band"></div>
+          </div>
+        </div>
+
+        <!-- Right panel: details & actions -->
+        <div class="cert-details-panel">
+          <div class="cert-detail-group">
+            <div class="cert-detail-row"><span class="cdl">Certificate</span><span class="cdv" id="view-cert-name-detail">—</span></div>
+            <div class="cert-detail-row"><span class="cdl">Category</span><span class="cdv" id="view-category">—</span></div>
+            <div class="cert-detail-row"><span class="cdl">Issued To</span><span class="cdv" id="view-issued-to">—</span></div>
+            <div class="cert-detail-row"><span class="cdl">Adm. Number</span><span class="cdv" id="view-adm-detail">—</span></div>
+            <div class="cert-detail-row"><span class="cdl">Course</span><span class="cdv" id="view-course-detail">—</span></div>
+            <div class="cert-detail-row"><span class="cdl">Issued By</span><span class="cdv" id="view-issuer-detail">—</span></div>
+            <div class="cert-detail-row"><span class="cdl">Issue Date</span><span class="cdv" id="view-date-detail">—</span></div>
+          </div>
+          <div class="cert-description-block" id="view-desc-block" style="display:none">
+            <span class="cdl">Description</span>
+            <p id="view-description">—</p>
+          </div>
+          <div class="verification-block">
+            <div class="verification-badge">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22,4 12,14.01 9,11.01"/></svg>
+              Digitally Verified
+            </div>
+            <div class="cert-detail-row"><span class="cdl">Verification ID</span><span class="cdv mono" id="view-verification-id">—</span></div>
+            <div class="cert-detail-row"><span class="cdl">Timestamp</span><span class="cdv mono" id="view-timestamp">—</span></div>
+          </div>
+          <div class="modal-actions">
+            <button class="btn btn-outline btn-sm" id="modal-share-btn">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" style="margin-right:4px"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+              Share
+            </button>
+            <button class="btn btn-outline btn-sm" id="modal-open-file-btn" style="display:none">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" style="margin-right:4px"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15,3 21,3 21,9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+              Open File
+            </button>
+            <button class="btn btn-outline btn-sm" onclick="window.print()">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" style="margin-right:4px"><polyline points="6,9 6,2 18,2 18,9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+              Print
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Edit Certificate Modal -->
+<div id="edit-modal" class="modal-overlay" style="display:none">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h3>Edit Certificate</h3>
+      <button class="modal-close" id="edit-modal-close">&times;</button>
+    </div>
+    <div class="modal-body">
+      <form id="edit-form">
+        <input type="hidden" id="edit-cert-id" />
+        <div class="form-row">
+          <div class="form-group">
+            <label>Certificate Name *</label>
+            <input type="text" id="edit-cert-name" required />
+          </div>
+          <div class="form-group">
+            <label>Category *</label>
+            <select id="edit-category" required>
+              <option>Mark Sheets</option><option>Degree Certificates</option>
+              <option>Internships</option><option>Achievements</option>
+              <option>Identity Documents</option><option>Other</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Issuing Authority *</label>
+            <input type="text" id="edit-issuer" required />
+          </div>
+          <div class="form-group">
+            <label>Issue Date *</label>
+            <input type="date" id="edit-issue-date" required />
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Description</label>
+          <textarea id="edit-description" rows="3"></textarea>
+        </div>
+        <div class="form-actions">
+          <button type="button" class="btn btn-outline" id="edit-cancel">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Delete Confirmation Modal -->
+<div id="delete-modal" class="modal-overlay" style="display:none">
+  <div class="modal-box modal-sm">
+    <div class="modal-header">
+      <h3>Delete Certificate</h3>
+      <button class="modal-close" id="delete-modal-close">&times;</button>
+    </div>
+    <div class="modal-body">
+      <p>Are you sure you want to delete <strong id="delete-cert-name">this certificate</strong>? This action cannot be undone.</p>
+      <input type="hidden" id="delete-cert-id" />
+      <div class="form-actions">
+        <button type="button" class="btn btn-outline" id="delete-cancel">Cancel</button>
+        <button type="button" class="btn btn-danger" id="delete-confirm">Delete</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Share Certificate Modal -->
+<div id="share-modal" class="modal-overlay" style="display:none">
+  <div class="modal-box modal-sm">
+    <div class="modal-header">
+      <h3>Share Certificate</h3>
+      <button class="modal-close" id="share-modal-close">&times;</button>
+    </div>
+    <div class="modal-body">
+      <p class="share-intro">A unique Share Reference ID has been generated. Anyone with this link can view the certificate without logging in.</p>
+      <div class="share-id-box" id="share-id-display">CV-2025-XXXXXX</div>
+      <div class="share-url-box">
+        <span>Shareable Link</span>
+        <span class="share-url" id="share-url-display"></span>
+      </div>
+      <div class="form-actions" style="justify-content:center;margin-top:16px">
+        <button type="button" class="btn btn-primary" id="copy-share-id">Copy Link</button>
+        <button type="button" class="btn btn-outline" id="share-cancel">Close</button>
+      </div>
+      <div id="copy-toast" class="copy-toast" style="display:none">Copied to clipboard!</div>
+    </div>
+  </div>
+</div>
+
+<!-- Global Toast Notification -->
+<div id="toast" class="toast" style="display:none"></div>
+
+<script src="./script.js"></script>
+</body>
+</html>
