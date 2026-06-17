@@ -28,144 +28,25 @@
 $(function () {
 
   /* ==============================================================
-     1. SEED / MOCK DATA
-     These are the initial users and certificates loaded on first run.
-     After first load, everything lives in localStorage.
+     1. SEED DATA SOURCE
+     Seed data lives in public/seed-data.xlsx (three sheets:
+     "Users", "Certificates", "Activity"). On first boot the app
+     fetches and parses that file via SheetJS; see section 20.
+     Edit the Excel file to change the default demo records.
      ============================================================== */
-
-  const SEED_USERS = [
-    {
-      id: 'ADM2025001', name: 'Arjun Sharma',   type: 'student',
-      course: 'B.Tech – Computer Science',  dept: 'Computer Science & Engineering',
-      year: '3rd Year', email: 'arjun.sharma@nit.ac.in', joinedAt: '2022-07-01T00:00:00Z'
-    },
-    {
-      id: 'ADM2025002', name: 'Priya Mehta',    type: 'student',
-      course: 'B.Tech – Electronics',       dept: 'Electronics & Communication Engg.',
-      year: '2nd Year', email: 'priya.mehta@nit.ac.in',  joinedAt: '2023-07-01T00:00:00Z'
-    },
-    {
-      id: 'ADM2024010', name: 'Ravi Kumar',     type: 'student',
-      course: 'M.Tech – Data Science',      dept: 'Computer Science & Engineering',
-      year: '1st Year', email: 'ravi.kumar@nit.ac.in',   joinedAt: '2024-07-01T00:00:00Z'
-    },
-    {
-      id: 'ADMIN001',   name: 'Dr. Priya Nair', type: 'admin',
-      role: 'Controller of Examinations',   joinedAt: '2018-01-01T00:00:00Z'
-    },
-    {
-      id: 'ADMIN002',   name: 'Prof. Anil Roy',  type: 'admin',
-      role: 'Registrar',                    joinedAt: '2015-06-01T00:00:00Z'
-    },
-  ];
-
-  const SEED_CERTS = [
-    {
-      id: 'CERT001', studentId: 'ADM2025001', studentName: 'Arjun Sharma',
-      course: 'B.Tech – Computer Science', dept: 'Computer Science & Engineering',
-      certName: 'Semester III Mark Sheet', category: 'Mark Sheets',
-      issuer: 'Controller of Examinations', issueDate: '2024-01-15',
-      description: 'Official mark sheet for Semester III examination with CGPA 8.7.',
-      verificationId: 'CV-2024-A1B2C3', signed: true,
-      shareId: null, sharedWith: [],
-      fileDataUrl: null, fileType: null, fileName: null,
-      createdAt: '2024-01-15T10:30:00Z'
-    },
-    {
-      id: 'CERT002', studentId: 'ADM2025001', studentName: 'Arjun Sharma',
-      course: 'B.Tech – Computer Science', dept: 'Computer Science & Engineering',
-      certName: 'Semester IV Mark Sheet', category: 'Mark Sheets',
-      issuer: 'Controller of Examinations', issueDate: '2024-07-20',
-      description: 'Official mark sheet for Semester IV examination with CGPA 8.9.',
-      verificationId: 'CV-2024-D4E5F6', signed: true,
-      shareId: null, sharedWith: [],
-      fileDataUrl: null, fileType: null, fileName: null,
-      createdAt: '2024-07-20T09:15:00Z'
-    },
-    {
-      id: 'CERT003', studentId: 'ADM2025001', studentName: 'Arjun Sharma',
-      course: 'B.Tech – Computer Science', dept: 'Computer Science & Engineering',
-      certName: 'Summer Internship Certificate', category: 'Internships',
-      issuer: 'Infosys Limited', issueDate: '2024-08-30',
-      description: 'Completed 8-week internship in full-stack web development at Infosys, Bengaluru.',
-      verificationId: 'CV-2024-G7H8I9', signed: true,
-      shareId: null, sharedWith: [],
-      fileDataUrl: null, fileType: null, fileName: null,
-      createdAt: '2024-09-02T14:00:00Z'
-    },
-    {
-      id: 'CERT004', studentId: 'ADM2025001', studentName: 'Arjun Sharma',
-      course: 'B.Tech – Computer Science', dept: 'Computer Science & Engineering',
-      certName: 'Hackathon Winner Certificate', category: 'Achievements',
-      issuer: 'ISTE Student Chapter', issueDate: '2024-10-05',
-      description: 'First place in National Level Hackathon 2024 organized by ISTE.',
-      verificationId: 'CV-2024-J1K2L3', signed: true,
-      shareId: null, sharedWith: [],
-      fileDataUrl: null, fileType: null, fileName: null,
-      createdAt: '2024-10-06T11:00:00Z'
-    },
-    {
-      id: 'CERT005', studentId: 'ADM2025001', studentName: 'Arjun Sharma',
-      course: 'B.Tech – Computer Science', dept: 'Computer Science & Engineering',
-      certName: 'Student ID Card', category: 'Identity Documents',
-      issuer: 'Registrar Office', issueDate: '2022-07-01',
-      description: 'Official student identity card for academic year 2022–2026.',
-      verificationId: 'CV-2022-M4N5O6', signed: true,
-      shareId: null, sharedWith: [],
-      fileDataUrl: null, fileType: null, fileName: null,
-      createdAt: '2022-07-05T08:00:00Z'
-    },
-    {
-      id: 'CERT006', studentId: 'ADM2025002', studentName: 'Priya Mehta',
-      course: 'B.Tech – Electronics', dept: 'Electronics & Communication Engg.',
-      certName: 'Semester II Mark Sheet', category: 'Mark Sheets',
-      issuer: 'Controller of Examinations', issueDate: '2024-02-10',
-      description: 'Official mark sheet for Semester II examination.',
-      verificationId: 'CV-2024-P7Q8R9', signed: true,
-      shareId: null, sharedWith: [],
-      fileDataUrl: null, fileType: null, fileName: null,
-      createdAt: '2024-02-10T10:00:00Z'
-    },
-    {
-      id: 'CERT007', studentId: 'ADM2025002', studentName: 'Priya Mehta',
-      course: 'B.Tech – Electronics', dept: 'Electronics & Communication Engg.',
-      certName: 'Best Student Award', category: 'Achievements',
-      issuer: 'College Council', issueDate: '2024-03-15',
-      description: 'Best student award for academic excellence.',
-      verificationId: 'CV-2024-S1T2U3', signed: true,
-      shareId: null, sharedWith: [],
-      fileDataUrl: null, fileType: null, fileName: null,
-      createdAt: '2024-03-15T15:00:00Z'
-    },
-    {
-      id: 'CERT008', studentId: 'ADM2024010', studentName: 'Ravi Kumar',
-      course: 'M.Tech – Data Science', dept: 'Computer Science & Engineering',
-      certName: 'B.Tech Degree Certificate', category: 'Degree Certificates',
-      issuer: 'Registrar', issueDate: '2024-05-30',
-      description: 'Bachelor of Technology degree certificate.',
-      verificationId: 'CV-2024-V4W5X6', signed: true,
-      shareId: null, sharedWith: [],
-      fileDataUrl: null, fileType: null, fileName: null,
-      createdAt: '2024-06-01T12:00:00Z'
-    },
-  ];
-
-  const SEED_ACTIVITY = [
-    { type: 'upload', title: 'Certificate uploaded', subtitle: 'Semester IV Mark Sheet — Arjun Sharma', time: new Date(Date.now() - 86400000 * 2).toISOString() },
-    { type: 'upload', title: 'Certificate uploaded', subtitle: 'Summer Internship Certificate — Arjun Sharma', time: new Date(Date.now() - 86400000 * 5).toISOString() },
-    { type: 'upload', title: 'Certificate uploaded', subtitle: 'B.Tech Degree Certificate — Ravi Kumar', time: new Date(Date.now() - 86400000 * 8).toISOString() },
-  ];
 
 
   /* ==============================================================
      2. LOCALSTORAGE HELPERS
      Keys: cv_users | cv_certs | cv_activity | cv_session
+     Seed data is loaded from seed-data.xlsx on first boot (async).
+     These helpers always read from localStorage after seeding is done.
      ============================================================== */
 
-  function loadUsers()       { return JSON.parse(localStorage.getItem('cv_users')    || 'null') || SEED_USERS.map(u => ({...u})); }
+  function loadUsers()       { return JSON.parse(localStorage.getItem('cv_users')    || '[]'); }
   function saveUsers(users)  { localStorage.setItem('cv_users',    JSON.stringify(users)); }
 
-  function loadCerts()       { return JSON.parse(localStorage.getItem('cv_certs')    || 'null') || SEED_CERTS.map(c => ({...c})); }
+  function loadCerts()       { return JSON.parse(localStorage.getItem('cv_certs')    || '[]'); }
   function saveCerts(certs)  { localStorage.setItem('cv_certs',    JSON.stringify(certs)); }
 
   function loadActivity()    { return JSON.parse(localStorage.getItem('cv_activity') || '[]'); }
@@ -1331,30 +1212,113 @@ $(function () {
 
   /* ==============================================================
      20. APP INITIALISATION
+     On first boot, seed data is fetched from seed-data.xlsx via
+     SheetJS (CDN). Subsequent visits restore entirely from
+     localStorage, so the Excel file is only fetched once ever.
      ============================================================== */
 
-  // Seed localStorage on very first load
-  if (!localStorage.getItem('cv_users'))    saveUsers(SEED_USERS.map(u => ({...u})));
-  if (!localStorage.getItem('cv_certs'))    saveCerts(SEED_CERTS.map(c => ({...c})));
-  if (!localStorage.getItem('cv_activity')) saveActivity(SEED_ACTIVITY);
+  /**
+   * Parse seed-data.xlsx and populate localStorage for first-time users.
+   * Sheets expected: "Users", "Certificates", "Activity"
+   */
+  async function loadSeedFromExcel() {
+    try {
+      const resp = await fetch('./seed-data.xlsx');
+      if (!resp.ok) throw new Error('HTTP ' + resp.status);
+      const buf = await resp.arrayBuffer();
+      const wb  = XLSX.read(buf, { type: 'array' });
 
-  // Auto-generate a verification ID ready for the upload form
-  $('#gen-verification-id').trigger('click');
+      // — Users sheet —
+      if (!localStorage.getItem('cv_users')) {
+        const ws   = wb.Sheets['Users'];
+        const rows = ws ? XLSX.utils.sheet_to_json(ws) : [];
+        saveUsers(rows.map(r => ({
+          id:       String(r.ID    || '').trim().toUpperCase(),
+          name:     String(r.Name  || '').trim(),
+          type:     String(r.Type  || 'student').toLowerCase(),
+          course:   String(r.Course      || ''),
+          dept:     String(r.Department  || ''),
+          year:     String(r.Year        || ''),
+          email:    String(r.Email       || ''),
+          role:     String(r.Role        || ''),
+          isGuest:  String(r.IsGuest     || '').toLowerCase() === 'yes',
+          joinedAt: String(r.JoinedAt    || new Date().toISOString()),
+        })));
+      }
 
-  // Decide which page to show
-  if (!checkSharedView()) {
-    const session = loadSession();
-    if (session) {
-      // Re-find user from the stored session ID (in case users list has been updated)
-      const freshUser = loadUsers().find(u => u.id === session.id);
-      if (freshUser) {
-        loginUser(freshUser);
+      // — Certificates sheet —
+      if (!localStorage.getItem('cv_certs')) {
+        const ws   = wb.Sheets['Certificates'];
+        const rows = ws ? XLSX.utils.sheet_to_json(ws) : [];
+        saveCerts(rows.map(r => ({
+          id:             String(r.ID              || ''),
+          studentId:      String(r.StudentID       || ''),
+          studentName:    String(r.StudentName     || ''),
+          course:         String(r.Course          || ''),
+          dept:           String(r.Department      || ''),
+          certName:       String(r.CertificateName || ''),
+          category:       String(r.Category        || 'Other'),
+          issuer:         String(r.Issuer          || ''),
+          issueDate:      String(r.IssueDate       || ''),
+          description:    String(r.Description     || ''),
+          verificationId: String(r.VerificationID  || ''),
+          signed:         String(r.Signed          || '').toLowerCase() === 'yes',
+          shareId:        r.ShareID  || null,
+          sharedWith:     [],
+          fileDataUrl:    null,   // files are attached at runtime; Excel tracks names only
+          fileType:       null,
+          fileName:       r.FileName || null,
+          createdAt:      String(r.CreatedAt || new Date().toISOString()),
+        })));
+      }
+
+      // — Activity sheet —
+      if (!localStorage.getItem('cv_activity')) {
+        const ws   = wb.Sheets['Activity'];
+        const rows = ws ? XLSX.utils.sheet_to_json(ws) : [];
+        saveActivity(rows.map(r => ({
+          type:     String(r.Type     || 'upload').toLowerCase(),
+          title:    String(r.Title    || ''),
+          subtitle: String(r.Subtitle || ''),
+          time:     String(r.Time     || new Date().toISOString()),
+        })));
+      }
+    } catch (err) {
+      console.warn('Could not load seed-data.xlsx — starting with empty data.', err);
+      if (!localStorage.getItem('cv_users'))    saveUsers([]);
+      if (!localStorage.getItem('cv_certs'))    saveCerts([]);
+      if (!localStorage.getItem('cv_activity')) saveActivity([]);
+    }
+  }
+
+  /** Boot sequence: seed if needed, then route to the right page. */
+  async function initApp() {
+    // Auto-fill verification ID field for the upload form
+    $('#gen-verification-id').trigger('click');
+
+    // Only fetch the Excel once — if any key is missing, seed everything
+    const needsSeed = !localStorage.getItem('cv_users')
+                   || !localStorage.getItem('cv_certs')
+                   || !localStorage.getItem('cv_activity');
+    if (needsSeed) await loadSeedFromExcel();
+
+    // Shared-view check takes priority (no login needed)
+    if (!checkSharedView()) {
+      const session = loadSession();
+      if (session) {
+        // Re-fetch user in case the users list was updated since last login
+        const freshUser = loadUsers().find(u => u.id === session.id);
+        if (freshUser) {
+          loginUser(freshUser);
+        } else {
+          showPage('login');
+        }
       } else {
         showPage('login');
       }
-    } else {
-      showPage('login');
     }
   }
+
+  initApp();
 
 }); // end $(function)
